@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test ASE - Administración de Sistemas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .quiz-controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .quiz-controls select,
+        .quiz-controls button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-controls select {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+        }
+
+        .quiz-controls button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        .quiz-controls button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            padding: 15px 30px;
+            background: #f8f9fa;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            padding: 30px;
+        }
+
+        .question-number {
+            color: #4CAF50;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            color: #2d3748;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #4CAF50;
+            background: #f8fff9;
+        }
+
+        .option.selected {
+            border-color: #4CAF50;
+            background: #f8fff9;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .navigation {
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.prev {
+            background: #6c757d;
+            color: white;
+        }
+
+        .nav-btn.next {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .results h2 {
+            font-size: 32px;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Test de Administración de Sistemas</h1>
+            <p>Pon a prueba tus conocimientos sobre ASE</p>
+        </div>
+
+        <div class="quiz-controls">
+            <select id="topicSelect">
+                <option value="all">Todos los Temas</option>
+                <option value="1">Tema 1: Introducción</option>
+                <option value="2">Tema 2: Windows Server</option>
+                <option value="3">Tema 3: Linux</option>
+                <option value="4">Tema 4: Redes</option>
+                <option value="5">Tema 5: ERP</option>
+                <option value="6">Tema 6: CRM</option>
+                <option value="7">Tema 7: ARS</option>
+                <option value="8">Tema 8: Planificación de Proyectos</option>
+                <option value="9">Tema 9: Auditoría</option>
+            </select>
+            <button id="startBtn">Iniciar Test</button>
+            <button id="shuffleBtn">Modo Aleatorio</button>
+        </div>
+
+        <div id="quizSection" class="hidden">
+            <div class="progress-bar">
+                <div class="progress-text">
+                    <span id="progressText">Pregunta 1 de 10</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Pregunta 1</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn prev" id="prevBtn">← Anterior</button>
+                <button class="nav-btn next" id="nextBtn">Siguiente →</button>
+            </div>
+        </div>
+
+        <div id="resultsSection" class="hidden results">
+            <h2>¡Test Completado! 🎉</h2>
+            <div class="score-circle" id="scoreCircle">0%</div>
+            <div class="results-stats">
+                <div class="stat">
+                    <div class="stat-value" id="correctCount">0</div>
+                    <div class="stat-label">Correctas</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="incorrectCount">0</div>
+                    <div class="stat-label">Incorrectas</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+            <button class="nav-btn next" id="restartBtn">Reintentar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Tema 1: Introducción
+            { tema: 1, pregunta: "Cuando hablamos de transformación digital, la mayoría de las empresas:", opciones: ["se encuentran en la fase de IT/OT integrado.", "se encuentran entre las fases de IT/OT integrado y smart factory.", "se encuentran entre las fases manual y de automatización inicial.", "se encuentran entre las fases de automatización inicial y fábrica moderna."], correcta: 3 },
+            { tema: 1, pregunta: "¿Cuál es una ventaja de los sistemas operativos por lotes?", opciones: ["Los procesadores saben cuánto tiempo durará el trabajo cuando está en la cola.", "No hay opciones costosas.", "Son fácilmente escalables.", "Funcionan en tiempo real."], correcta: 0 },
+            { tema: 1, pregunta: "¿Cuál es una característica de los sistemas operativos distribuidos?", opciones: ["Están fácilmente disponibles.", "Su funcionamiento consiste en varios ordenadores conectados y autónomos que se comunican entre sí mediante una red de comunicación.", "No interactúan directamente con la computadora.", "Servidores centralizados altamente estables."], correcta: 1 },
+            { tema: 1, pregunta: "¿Qué tipo de sistema operativo se utiliza cuando hay requisitos de tiempo muy estrictos?", opciones: ["Sistema operativo multitarea.", "Sistema operativo distribuido.", "Sistema operativo de tiempo real.", "Sistema operativo en red."], correcta: 2 },
+            { tema: 1, pregunta: "¿Cuál es un inconveniente de los sistemas operativos multitarea?", opciones: ["No hay un lenguaje bien definido para establecer estos sistemas.", "Los otros trabajos tendrán que esperar un tiempo desconocido si falla alguna ejecución.", "Son difíciles de depurar.", "Se debe cuidar por sí mismo la seguridad e integridad de los programas y datos del usuario."], correcta: 3 },
+            { tema: 1, pregunta: "¿Qué caracteriza a un sistema operativo de servidor?", opciones: ["Solo permite un usuario a la vez", "Está diseñado para gestionar hardware y servicios para múltiples usuarios", "No requiere seguridad avanzada", "No puede trabajar en red"], correcta: 1 },
+            { tema: 1, pregunta: "¿Qué es la virtualización?", opciones: ["Un método para eliminar sistemas operativos", "Un sistema que obliga a usar un solo hardware", "Una técnica que permite ejecutar varios sistemas operativos en el mismo hardware mediante un hipervisor", "Una herramienta para acelerar aplicaciones gráficas"], correcta: 2 },
+            { tema: 1, pregunta: "¿Qué modelo de servicio cloud ofrece control total sobre la infraestructura?", opciones: ["SaaS", "PaaS", "IaaS", "AIaaS"], correcta: 2 },
+            { tema: 1, pregunta: "¿Cuál es una característica de los sistemas operativos multiusuario?", opciones: ["Solo un programa puede ejecutarse a la vez", "No permiten sesiones independientes", "Permiten que varios usuarios trabajen simultáneamente con aislamiento", "No pueden usarse en servidores"], correcta: 2 },
+            { tema: 1, pregunta: "¿Qué es un contenedor?", opciones: ["Una máquina virtual completa con su propio kernel", "Un entorno ligero que aísla aplicaciones compartiendo el kernel del sistema operativo", "Un hardware externo para ampliar memoria", "Un método para almacenar copias de respaldo"], correcta: 1 },
+
+            // Tema 2: Windows Server
+            { tema: 2, pregunta: "¿Cuál es una diferencia fundamental entre un 'Grupo de Trabajo' y un 'Dominio'?", opciones: ["En un Grupo de Trabajo la gestión es centralizada, mientras que en un Dominio es individual.", "Un Grupo de Trabajo permite escalar a miles de usuarios, mientras que un Dominio tiene un límite de 20 equipos.", "En un Dominio, una cuenta creada en el servidor principal permite iniciar sesión en cualquier equipo miembro.", "Los Grupos de Trabajo requieren servidores Windows Server obligatoriamente."], correcta: 2 },
+            { tema: 2, pregunta: "Dentro de la estructura lógica de Active Directory, ¿qué distingue a una Unidad Organizativa (OU) de un contenedor simple?", opciones: ["Las OUs permiten aplicar directivas de grupo (GPOs) y delegar la administración.", "Las OUs actúan como límites de seguridad que impiden la replicación.", "Las OUs no pueden contener usuarios ni equipos, solo otras OUs.", "Las OUs definen la estructura física de la red (sitios y subredes)."], correcta: 0 },
+            { tema: 2, pregunta: "¿Cuántos 'Maestros de Esquema' (Schema Master) existen en un Bosque de Active Directory?", opciones: ["Uno por cada dominio del bosque.", "Uno por cada sitio físico.", "Solo existe uno por todo el bosque.", "Uno por cada controlador de dominio."], correcta: 2 },
+            { tema: 2, pregunta: "Al configurar permisos de acceso a archivos, ¿cuál es el resultado efectivo si se combinan permisos NTFS y permisos de recurso compartido?", opciones: ["Siempre prevalecen los permisos de recurso compartido.", "Se suman los permisos, otorgando el acceso más amplio posible.", "Siempre prevalecen los permisos NTFS locales.", "El permiso efectivo es la combinación más restrictiva de ambos."], correcta: 3 },
+            { tema: 2, pregunta: "¿Cuál es una ventaja principal del modo de instalación 'Server Core' en Windows Server?", opciones: ["Incluye una interfaz gráfica completa para facilitar el uso a principiantes.", "Reduce la superficie de ataque y optimiza el uso de recursos.", "Es la única versión que soporta virtualización ilimitada.", "Está diseñado exclusivamente para entornos domésticos."], correcta: 1 },
+            { tema: 2, pregunta: "¿En qué sistema se basa el origen de Windows Server?", opciones: ["Windows XP", "Windows NT", "MS-DOS", "Linux"], correcta: 1 },
+            { tema: 2, pregunta: "En un grupo de trabajo, ¿qué ocurre cuando se quieren compartir recursos?", opciones: ["Nunca se necesita contraseña", "Es necesario introducir usuario y contraseña", "La administración se hace desde un servidor central", "Solo pueden haber 2 ordenadores simultáneamente"], correcta: 1 },
+            { tema: 2, pregunta: "¿Para qué sirve Active Directory?", opciones: ["Para navegar por internet", "Para guardar y gestionar información de usuarios y equipos", "Para instalar videojuegos", "Para mejorar la calidad del monitor"], correcta: 1 },
+            { tema: 2, pregunta: "¿Cuál de estos elementos forma parte de un dominio?", opciones: ["La papelera de reciclaje", "Los usuarios y equipos del servidor", "Los iconos del escritorio", "El fondo de pantalla"], correcta: 1 },
+            { tema: 2, pregunta: "¿Qué hace la replicación en Active Directory?", opciones: ["Cambiar el idioma del sistema", "Mantener la misma información en todos los controladores de dominio", "Crear accesos directos", "Actualizar el sistema operativo"], correcta: 1 },
+            { tema: 2, pregunta: "¿Cuál es la función principal de Active Directory Domain Services (AD DS)?", opciones: ["Gestionar únicamente bases de datos SQL de alta disponibilidad.", "Proporcionar una interfaz gráfica para el diseño de páginas web.", "Almacenar datos de usuarios, servidores y dispositivos de red de forma jerárquica.", "Crear máquinas virtuales en Azure sin necesidad de autenticación."], correcta: 2 },
+            { tema: 2, pregunta: "En la estructura lógica de Active Directory, ¿qué elemento constituye el nivel más alto de organización?", opciones: ["La Unidad Organizativa (OU).", "El dominio.", "El árbol.", "El bosque."], correcta: 3 },
+            { tema: 2, pregunta: "¿Cuál es la frecuencia predeterminada con la que los controladores de dominio solicitan datos de replicación?", opciones: ["Cada 5 minutos.", "Cada 15 segundos.", "Cada hora.", "Solo cuando se reinicia el servidor manualmente."], correcta: 1 },
+            { tema: 2, pregunta: "¿Qué porcentaje de disponibilidad garantiza Microsoft para los servicios de Azure?", opciones: ["90%", "95.5%", "99.99%", "100%"], correcta: 2 },
+            { tema: 2, pregunta: "¿Qué herramienta se menciona para la automatización de tareas y creación masiva de usuarios mediante scripts?", opciones: ["Performance Monitor.", "Server Manager.", "PowerShell.", "Windows Server Backup."], correcta: 2 },
+
+            // Tema 3: Linux
+            { tema: 3, pregunta: "Según el texto, ¿cuál es una característica principal de Linux?", opciones: ["Es un sistema que vale mucho dinero", "Es de código abierto y libre distribución", "Solo sirve para servidores web", "No permite realizar varias tareas a la vez"], correcta: 1 },
+            { tema: 3, pregunta: "¿Cuál de los siguientes es un ejemplo de distribución Linux?", opciones: ["Windows Server", "Acrobat Reader", "Ubuntu Server", "Microsoft Office"], correcta: 2 },
+            { tema: 3, pregunta: "¿Cómo se llama al usuario administrador o superusuario que tiene todos los privilegios en el sistema?", opciones: ["Juan", "Root", "User", "Master"], correcta: 1 },
+            { tema: 3, pregunta: "¿Para qué sirve el comando passwd?", opciones: ["Para cambiar la contraseña", "Para borrar archivos", "Para apagar el equipo", "Para ver la hora"], correcta: 0 },
+            { tema: 3, pregunta: "¿Qué comando se utiliza para añadir un nuevo usuario al sistema?", opciones: ["userdel", "admin", "passwd", "useradd"], correcta: 3 },
+            { tema: 3, pregunta: "¿Cuál no es sistema operativo servidor de LINUX?", opciones: ["SUSE", "Solaris", "Debian", "CentOS"], correcta: 1 },
+            { tema: 3, pregunta: "¿Cuál de estas características de los SSOO servidores de LINUX es falsa?", opciones: ["Al ser software de libre distribución, el nivel de seguridad no es muy alto", "Brinda soporte a todo tipo de hardware y puede funcionar en múltiples plataformas", "Va por fuera de las grandes compañías internacionales y monopolios", "Presenta una importante capacidad multitarea"], correcta: 0 },
+            { tema: 3, pregunta: "¿Cuál de estas versiones tiene un límite de tamaño de los ficheros de hasta 16TB?", opciones: ["ext2", "ext3", "ext4", "ext5"], correcta: 2 },
+            { tema: 3, pregunta: "¿Qué usuarios pueden leer el archivo 'shadow'?", opciones: ["El root y todos los usuarios especiales", "El root y el daemon", "El root y el bin", "Solo el root"], correcta: 3 },
+            { tema: 3, pregunta: "¿Cuál es una característica de los usuarios especiales?", opciones: ["Generalmente se les asigna un UID entre 1 y 100", "Cada usuario puede personalizar su entorno de trabajo.", "Tienen solo privilegios completos en su directorio de trabajo o HOME.", "Se usan para usuarios individuales."], correcta: 0 },
+
+            // Tema 4: Redes
+            { tema: 4, pregunta: "La clase __ de direcciones IP se aplica en redes pequeñas:", opciones: ["B", "F", "A", "C"], correcta: 3 },
+            { tema: 4, pregunta: "¿Cuál de los siguientes es un medio de transmisión de datos NO guiado?", opciones: ["Cable de fibra óptica", "Cable coaxial", "Satélite", "Par trenzado"], correcta: 2 },
+            { tema: 4, pregunta: "La clase __ de direcciones IP se aplica en redes medianas:", opciones: ["E", "A", "B", "F"], correcta: 2 },
+            { tema: 4, pregunta: "¿Cuáles son medios de transporte no guiados?", opciones: ["Microondas terrestres, WLAN, Áreas extensas y satélites", "Cable de fibra óptica", "Vehículos autónomos", "No existen"], correcta: 0 },
+            { tema: 4, pregunta: "La clase __ de direcciones IP se aplica en redes grandes:", opciones: ["A", "B", "C", "D"], correcta: 0 },
+            { tema: 4, pregunta: "¿Qué topología de red se caracteriza por conectar todos los dispositivos directamente a un punto central (como un switch o hub)?", opciones: ["Topología en Bus", "Topología en Anillo", "Topología en Estrella", "Topología en Malla"], correcta: 2 },
+            { tema: 4, pregunta: "Según la clasificación de direcciones IPv4, ¿cuál es la máscara de subred por defecto para una red de Clase C (rango 192.0.0.0 a 223.255.255.0)?", opciones: ["255.0.0.0", "255.255.0.0", "255.255.255.0", "255.255.255.255"], correcta: 2 },
+            { tema: 4, pregunta: "¿Qué medio de transmisión guiado utiliza pulsos de luz para transportar datos y es inmune a las interferencias electromagnéticas?", opciones: ["Cable coaxial", "Par trenzado (UTP)", "Fibra óptica", "Ondas de radio"], correcta: 2 },
+            { tema: 4, pregunta: "¿Qué identificador único de 48 bits es asignado por el fabricante a la tarjeta de red (NIC) de un dispositivo?", opciones: ["Dirección IP", "Máscara de subred", "Dirección MAC", "Puerta de enlace (Gateway)"], correcta: 2 },
+            { tema: 4, pregunta: "En la práctica de laboratorio con Packet Tracer, ¿qué comando se utiliza en la consola para verificar si existe conectividad entre dos dispositivos?", opciones: ["ipconfig", "ping", "netstat", "nslookup"], correcta: 1 },
+            { tema: 4, pregunta: "¿Qué es una red de computadoras?", opciones: ["Un conjunto de dispositivos que solo almacenan información localmente.", "Un sistema que permite ejecutar únicamente aplicaciones web.", "Un conjunto de equipos conectados que comparten información, recursos y servicios.", "Un grupo de servidores dedicados exclusivamente al almacenamiento."], correcta: 2 },
+            { tema: 4, pregunta: "¿Cuál de las siguientes es una característica del servicio UDP?", opciones: ["Transporte orientado a conexión.", "Proporciona control de congestión.", "Es un servicio confiable.", "Es un transporte ligero, no orientado a conexión y no confiable."], correcta: 3 },
+            { tema: 4, pregunta: "¿Qué parte de la dirección IPv4 identifica al dispositivo dentro de una red lógica?", opciones: ["La máscara de subred.", "El identificador de red.", "El identificador de host.", "El prefijo multicast."], correcta: 2 },
+            { tema: 4, pregunta: "¿Qué medio de transmisión guiado utiliza pulsos de luz para transmitir datos?", opciones: ["Fibra óptica.", "Cable coaxial.", "Par trenzado.", "Microondas terrestre."], correcta: 0 },
+            { tema: 4, pregunta: "¿Cuál es la función del comando ping en redes?", opciones: ["Mostrar las conexiones activas del sistema.", "Diagnosticar la comunicación con un host remoto mediante el envío de paquetes ICMP.", "Obtener la dirección MAC del equipo local.", "Modificar la configuración de red del sistema."], correcta: 1 },
+
+            // Tema 5: ERP
+            { tema: 5, pregunta: "¿Cómo se llama a las diferentes partes en las que se divide un ERP (como Ventas, Compras, RRHH)?", opciones: ["Capítulos", "Episodios", "Módulos", "Niveles"], correcta: 2 },
+            { tema: 5, pregunta: "Además de las grandes empresas, ¿existen ERP para pequeñas y medianas empresas (PYMES)?", opciones: ["No, están prohibidos para ellas", "No, solo funcionan en multinacionales", "Sí, existen opciones para PYMES", "Solo si la empresa tiene más de 1 millón de empleados"], correcta: 2 },
+            { tema: 5, pregunta: "¿Se puede usar un ERP para llevar la contabilidad y el inventario?", opciones: ["Sí, son funciones típicas", "No, solo sirven para escribir cartas", "No, para eso se usa una calculadora de mano", "Solo sirve para ver vídeos"], correcta: 0 },
+            { tema: 5, pregunta: "¿Qué significa que un ERP esté en la 'nube' (cloud computing)?", opciones: ["Que funciona con energía solar", "Que solo funciona cuando llueve", "Que es un servicio accesible por internet (SaaS)", "Que es un sistema muy ligero de peso"], correcta: 2 },
+            { tema: 5, pregunta: "¿Cuál es un objetivo básico del ERP respecto a los procesos de la empresa?", opciones: ["Hacerlos más lentos y difíciles", "La optimización de los procesos", "Eliminar todos los procesos para no trabajar", "Duplicar el trabajo para tardar más"], correcta: 1 },
+            { tema: 5, pregunta: "¿Qué significan las siglas ERP en inglés?", opciones: ["Electronic Resource Program", "Enterprise Resource Planning", "Enterprise Rapid Production", "External Research Project"], correcta: 1 },
+            { tema: 5, pregunta: "¿Cuál es una característica principal de la estructura de los sistemas ERP?", opciones: ["Son sistemas cerrados y únicos", "No permiten compartir información", "Son modulares", "Solo sirven para contabilidad"], correcta: 2 },
+            { tema: 5, pregunta: "¿Cuál es uno de los objetivos principales de implementar un ERP?", opciones: ["La optimización de los procesos empresariales", "Aumentar la duplicidad de datos", "Restringir el acceso a la información", "Evitar la integración de departamentos"], correcta: 0 },
+            { tema: 5, pregunta: "¿Cuál de los siguientes es un ejemplo de ERP común en empresas grandes?", opciones: ["Microsoft Excel", "Adobe Photoshop", "Windows Media Player", "SAP"], correcta: 3 },
+            { tema: 5, pregunta: "¿Cuál se menciona como una desventaja de los sistemas ERP?", opciones: ["Su instalación es muy costosa", "Son demasiado sencillos de usar", "Son demasiado flexibles desde el inicio", "Tienen pocas funciones"], correcta: 0 },
+
+            // Tema 6: CRM
+            { tema: 6, pregunta: "¿Cuál es el objetivo principal de la estrategia de negocio CRM?", opciones: ["Vender software informático sin importar la opinión del cliente.", "Despersonalizar las transacciones para ahorrar costes.", "Reunir la mayor cantidad de información posible de los clientes para generar relaciones de confianza a largo plazo.", "Sustituir al departamento de recursos humanos."], correcta: 2 },
+            { tema: 6, pregunta: "¿En qué se diferencia principalmente el 'Social CRM' del CRM tradicional?", opciones: ["El Social CRM es solo para empresas sin ánimo de lucro.", "El Social CRM agrega la posibilidad de intercambio y conversación con los clientes.", "El Social CRM no utiliza ordenadores, solo papel.", "El CRM tradicional es más barato de implementar."], correcta: 1 },
+            { tema: 6, pregunta: "¿Cuál de los siguientes es uno de los 10 componentes del CRM definidos por Barton Goldenberg?", opciones: ["La gestión de vacaciones de los empleados.", "La reducción de impuestos corporativos.", "El diseño de logotipos.", "La integración del ERP (Enterprise Resource Planning)"], correcta: 3 },
+            { tema: 6, pregunta: "¿Qué beneficio económico buscan las empresas al implementar CRM?", opciones: ["Aumentar el precio de las acciones en bolsa inmediatamente.", "Reducir el costo de obtener nuevos clientes e incrementar la lealtad de los existentes.", "Eliminar completamente el departamento de marketing.", "Cobrar a los clientes por el soporte técnico."], correcta: 1 },
+            { tema: 6, pregunta: "Según Barton Goldenberg, ¿cuál es un factor clave para el éxito en la implementación de un CRM?", opciones: ["Automatizar absolutamente todos los procesos de la empresa.", "Mantener a los usuarios al margen de la construcción del sistema.", "No realizar prototipos para ahorrar tiempo.", "Obtener el soporte y compromiso de los niveles altos de la compañía"], correcta: 3 },
+            { tema: 6, pregunta: "¿Qué significan las siglas CRM?", opciones: ["Customer Resource Mundo", "Customer Relationship Management", "Central Real Marketing", "Common Resource Monkey"], correcta: 1 },
+            { tema: 6, pregunta: "¿Cuál es el objetivo principal de la estrategia de negocio CRM?", opciones: ["Vender la empresa a cualquiera", "Reducir la calidad de los productos", "Reunir información para generar relaciones de confianza a largo plazo con el cliente", "Ignorar las quejas de los consumidores"], correcta: 2 },
+            { tema: 6, pregunta: "¿Qué diferencia principal aporta el 'Social CRM' frente al tradicional?", opciones: ["Elimina el uso de ordenadores", "Agrega la posibilidad de intercambio y conversación con los clientes", "Es exclusivo para empleados de la empresa", "Solo sirve para enviar correos electrónicos"], correcta: 1 },
+            { tema: 6, pregunta: "¿Para qué sirve un software CRM?", opciones: ["Para jugar a videojuegos en el trabajo", "Para transmitir consultas", "Para gestionar las relaciones con los clientes y las ventas", "Para arreglar impresoras"], correcta: 2 },
+            { tema: 6, pregunta: "¿Qué quiere conseguir una empresa usando un CRM?", opciones: ["Fidelizar al cliente y que sea leal a la marca", "Que el cliente se enfade", "Perder la información de los contactos", "Vender menos productos"], correcta: 0 },
+
+            // Tema 7: ARS
+            { tema: 7, pregunta: "¿Qué es la administración remota?", opciones: ["Una técnica para diseñar hardware", "La capacidad de ejecutar acciones en un equipo remoto desde uno local", "El proceso de instalación de sistemas operativos", "La gestión física de servidores"], correcta: 1 },
+            { tema: 7, pregunta: "¿Cuál de las siguientes es una herramienta de administración remota?", opciones: ["Photoshop", "Wireshark", "TeamViewer", "Visual Studio"], correcta: 2 },
+            { tema: 7, pregunta: "Un panel de control permite:", opciones: ["Crear aplicaciones web automáticamente", "Administrar un alojamiento web mediante una interfaz gráfica", "Ejecutar software en múltiples sistemas operativos", "Reemplazar hardware defectuoso"], correcta: 1 },
+            { tema: 7, pregunta: "¿Cuál es una opción típica de un panel de control?", opciones: ["Crear particiones de disco de forma física", "Gestionar dominios, correos, bases de datos y configuraciones", "Programar en lenguajes compilados", "Analizar tráfico de red en tiempo real"], correcta: 1 },
+            { tema: 7, pregunta: "¿Cuál es un ejemplo de panel de control?", opciones: ["MySQL Workbench", "cPanel & WHM", "Selenium IDE", "Android Studio"], correcta: 1 },
+
+            // Tema 8: Planificación de Proyectos
+            { tema: 8, pregunta: "¿Cuál es uno de los elementos clave en la fase de definición del alcance del proyecto?", opciones: ["Estimar costes legales", "Establecer objetivos intermedios y finales", "Elaborar el análisis de riesgos", "Diseñar las pruebas unitarias"], correcta: 1 },
+            { tema: 8, pregunta: "La viabilidad técnica se centra principalmente en:", opciones: ["Calcular el presupuesto máximo disponible", "Cumplir con la legislación vigente", "Evaluar si el equipo domina las tecnologías necesarias", "Identificar peligros y gestionarlos"], correcta: 2 },
+            { tema: 8, pregunta: "Según el Manifiesto Ágil, se valora más:", opciones: ["La documentación exhaustiva sobre el software que funciona", "Seguir un plan sobre responder a los cambios", "Individuos e interacciones sobre procesos y herramientas", "El control estricto de requisitos sobre la adaptabilidad"], correcta: 2 },
+            { tema: 8, pregunta: "En Extreme Programming (XP), las historias de usuario se caracterizan por:", opciones: ["Ser documentos extensos y detallados", "Ser fichas breves que describen funcionalidades", "Ser diseñadas únicamente por programadores", "Servir solo para pruebas unitarias"], correcta: 1 },
+            { tema: 8, pregunta: "¿Cuál de las siguientes es una práctica fundamental de XP?", opciones: ["Reuniones de planificación cada seis meses", "Uso obligatorio de metodologías predictivas", "Trabajar más de 40 horas semanales", "Programación en parejas"], correcta: 3 },
+            { tema: 8, pregunta: "Según la introducción, ¿qué proyectos informáticos deben ser planificados?", opciones: ["Cualquier proyecto informático, independientemente de su finalidad.", "Solo los proyectos que duren más de un año", "Únicamente los proyectos con gran presupuesto", "Ninguno, la planificación es opcional"], correcta: 0 },
+            { tema: 8, pregunta: "En la fase de planificación, ¿con qué tres elementos fundamentales es necesario trabajar?", opciones: ["Ordenadores, impresoras y escáneres.", "Dinero, bancos y facturas.", "Tiempos, recursos humanos y recursos tecnológicos.", "Abogados, jueces y leyes."], correcta: 2 },
+            { tema: 8, pregunta: "¿Qué es 'Extreme Programming' (XP) según el documento?", opciones: ["Un lenguaje de programación muy difícil.", "Una metodología ágil de desarrollo de software.", "Un tipo de virus informático.", "Una fase del análisis de riesgos."], correcta: 1 },
+            { tema: 8, pregunta: "¿En qué consiste la práctica de 'Programación en parejas' en XP?", opciones: ["Toda la producción de código se realiza con trabajo en parejas de programadores.", "Un programador trabaja de día y otro de noche en el mismo código.", "El cliente se sienta con el programador a escribir código.", "Se programan dos aplicaciones diferentes al mismo tiempo."], correcta: 0 },
+            { tema: 8, pregunta: "Dentro del estudio de viabilidad, ¿qué aspecto analiza el cumplimiento de la legislación vigente (LOPD, patentes, etc.)?", opciones: ["Viabilidad Económica", "Viabilidad Técnica", "Viabilidad Temporal", "Viabilidad Legal"], correcta: 3 },
+
+            // Tema 9: Auditoría
+            { tema: 9, pregunta: "¿Quién puede solicitar un peritaje informático en la peritación privada?", opciones: ["Solo un juez", "Cualquier parte implicada en el caso", "Exclusivamente la policía", "El fiscal"], correcta: 1 },
+            { tema: 9, pregunta: "¿Qué es un informe pericial informático?", opciones: ["Un documento usado solo para auditorías internas", "Un informe que analiza videojuegos", "Un documento que recoge resultados y datos obtenidos durante la pericia", "Un certificado de calidad del software"], correcta: 2 },
+            { tema: 9, pregunta: "¿Cuál es el objetivo principal de una auditoría informática?", opciones: ["Hacer más rápidas las computadoras", "Evaluar los sistemas de información y proponer mejoras", "Instalar nuevos programas", "Aumentar el salario del personal técnico"], correcta: 1 },
+            { tema: 9, pregunta: "¿En qué fase de auditoría se realizan entrevistas y se revisan documentos?", opciones: ["Comunicación de resultados", "Estudio preliminar", "Cierre del proyecto", "Análisis de ventas"], correcta: 1 },
+            { tema: 9, pregunta: "¿Qué riesgo corresponde a fallos en el sistema de control interno?", opciones: ["Riesgo inherente", "Riesgo de control", "Riesgo administrativo", "Riesgo externo"], correcta: 1 },
+            { tema: 9, pregunta: "¿En qué consiste principalmente la auditoría de sistemas de información?", opciones: ["En reparar fallos técnicos de hardware", "En revisar y evaluar todos los aspectos de los sistemas automáticos y sus procedimientos relacionados", "En capacitar al personal para el uso de software", "En instalar nuevas herramientas de seguridad"], correcta: 1 },
+            { tema: 9, pregunta: "¿Cuál es el objetivo del riesgo de detección en auditoría?", opciones: ["Calcular el tiempo requerido para la auditoría", "Medir la velocidad de procesamiento de datos", "Estimar la posibilidad de que el auditor no detecte errores materiales debido a procedimientos inadecuados", "Determinar la calidad del software usado en la auditoría"], correcta: 2 },
+            { tema: 9, pregunta: "¿Qué incluye el informe de auditoría?", opciones: ["Solamente los resultados finales", "Únicamente las recomendaciones del auditor", "Motivos, objetivos, alcance, estructura del área, configuración, control interno y resultados", "Los costos financieros del departamento de TI"], correcta: 2 },
+            { tema: 9, pregunta: "¿Qué se realiza en la fase de estudio preliminar?", opciones: ["Exclusivamente pruebas técnicas avanzadas", "Solo revisión de documentación financiera", "Definir grupo de trabajo, elaborar cuestionarios, visitas y obtención de información preliminar", "Instalación de herramientas de auditoría"], correcta: 2 },
+            { tema: 9, pregunta: "¿Cuál es uno de los objetivos de auditoría mencionados?", opciones: ["Verificar que la información esté resguardada y actualizada", "Reducir el número de empleados del área TI", "Optimizar el diseño gráfico del software", "Incrementar la capacidad del hardware"], correcta: 0 },
+            { tema: 9, pregunta: "Según el documento sobre el Informe Técnico, ¿cuál es la diferencia fundamental entre un 'Informe Técnico' y un 'Dictamen Pericial'?", opciones: ["El informe técnico requiere que el autor esté colegiado, mientras que el dictamen no.", "El informe técnico es subjetivo y el dictamen es puramente objetivo.", "El informe técnico expone hechos sin emitir juicios de valor, mientras que el dictamen incluye una valoración profesional.", "El dictamen pericial es más breve y menos estructurado que un informe técnico."], correcta: 2 },
+            { tema: 9, pregunta: "En el contexto de la Auditoría Informática, ¿cómo se define el 'Riesgo de Detección'?", opciones: ["Es el riesgo de que un error material no pueda ser evitado por no existir controles compensatorios.", "Es el riesgo de que un error no sea detectado oportunamente por el sistema de control interno.", "Es el riesgo de que el auditor realice pruebas exitosas a partir de un procedimiento inadecuado y concluya que no hay errores cuando sí los hay.", "Es el riesgo derivado de la falta de colaboración por parte de la alta dirección de la empresa auditada."], correcta: 2 },
+            { tema: 9, pregunta: "De acuerdo con la Ley de Enjuiciamiento Civil (LEC) citada en los documentos, ¿qué condición principal exige el Artículo 340 a los peritos?", opciones: ["Deben estar colegiados obligatoriamente en el partido judicial donde actúan.", "Deberán poseer el título oficial que corresponda a la materia objeto del dictamen.", "Deben tener al menos 5 años de experiencia demostrable en el sector privado.", "Deben ser funcionarios públicos de la administración de justicia."], correcta: 1 },
+            { tema: 9, pregunta: "En la fase de ejecución de la auditoría, ¿cuál es el objetivo de las 'Pruebas de Cumplimiento'?", opciones: ["Verificar la exactitud e integridad de los datos mediante cálculos y muestreos.", "Determinar el impacto económico más probable de una debilidad de seguridad.", "Desarrollar herramientas de software para sustituir a los auditores manuales.", "Determinar si existe el control para el riesgo identificado y si se aplica efectiva y uniformemente."], correcta: 3 },
+            { tema: 9, pregunta: "Dentro de la metodología de elaboración de un informe técnico, ¿para qué se utilizan las '6W' (what, who, when, why, where, how) en la fase previa?", opciones: ["Para redactar las conclusiones finales del dictamen.", "Para estructurar de forma general la forma de proceder y los recursos necesarios antes de aceptar el encargo.", "Para interrogar a los testigos durante el juicio oral.", "Para definir los honorarios que cobrará el perito a la parte contratante."], correcta: 1 }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let isShuffled = false;
+
+        const topicSelect = document.getElementById('topicSelect');
+        const startBtn = document.getElementById('startBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const quizSection = document.getElementById('quizSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const questionNumber = document.getElementById('questionNumber');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        const restartBtn = document.getElementById('restartBtn');
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz(shuffle = false) {
+            const selectedTopic = topicSelect.value;
+            isShuffled = shuffle;
+
+            if (selectedTopic === 'all') {
+                currentQuestions = shuffle ? shuffleArray(questions) : [...questions];
+            } else {
+                const filtered = questions.filter(q => q.tema === parseInt(selectedTopic));
+                currentQuestions = shuffle ? shuffleArray(filtered) : filtered;
+            }
+
+            if (currentQuestions.length === 0) {
+                alert('No hay preguntas disponibles para este tema.');
+                return;
+            }
+
+            currentIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+
+            document.querySelector('.quiz-controls').style.display = 'none';
+            quizSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = currentQuestions[currentIndex];
+
+            questionNumber.textContent = `Pregunta ${currentIndex + 1} - Tema ${question.tema}`;
+            questionText.textContent = question.pregunta;
+            progressText.textContent = `Pregunta ${currentIndex + 1} de ${currentQuestions.length}`;
+            progressFill.style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+
+            optionsContainer.innerHTML = '';
+            question.opciones.forEach((opcion, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = opcion;
+
+                if (userAnswers[currentIndex] === index) {
+                    optionDiv.classList.add('selected');
+                }
+
+                optionDiv.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? 'Finalizar' : 'Siguiente →';
+        }
+
+        function selectOption(index) {
+            userAnswers[currentIndex] = index;
+
+            const options = optionsContainer.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                if (i === index) {
+                    opt.classList.add('selected');
+                }
+            });
+        }
+
+        function nextQuestion() {
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            let correct = 0;
+            let incorrect = 0;
+
+            userAnswers.forEach((answer, index) => {
+                if (answer !== null) {
+                    if (answer === currentQuestions[index].correcta) {
+                        correct++;
+                    } else {
+                        incorrect++;
+                    }
+                }
+            });
+
+            const total = currentQuestions.length;
+            const percentage = Math.round((correct / total) * 100);
+
+            quizSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+
+            document.getElementById('scoreCircle').textContent = `${percentage}%`;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = incorrect;
+            document.getElementById('totalCount').textContent = total;
+        }
+
+        function restart() {
+            document.querySelector('.quiz-controls').style.display = 'flex';
+            quizSection.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+        }
+
+        startBtn.addEventListener('click', () => startQuiz(false));
+        shuffleBtn.addEventListener('click', () => startQuiz(true));
+        nextBtn.addEventListener('click', nextQuestion);
+        prevBtn.addEventListener('click', previousQuestion);
+        restartBtn.addEventListener('click', restart);
+    </script>
+</body>
+
+</html>

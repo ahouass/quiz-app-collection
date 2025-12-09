@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test SOA - Arquitectura Orientada a Servicios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .quiz-controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .quiz-controls select,
+        .quiz-controls button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-controls select {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+        }
+
+        .quiz-controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        .quiz-controls button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            padding: 15px 30px;
+            background: #f8f9fa;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            padding: 30px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            color: #2d3748;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .navigation {
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.prev {
+            background: #6c757d;
+            color: white;
+        }
+
+        .nav-btn.next {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .results h2 {
+            font-size: 32px;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Test de Arquitectura Orientada a Servicios</h1>
+            <p>Pon a prueba tus conocimientos sobre SOA</p>
+        </div>
+
+        <div class="quiz-controls">
+            <select id="topicSelect">
+                <option value="all">Todos los Temas</option>
+                <option value="1">Tema 1: Introducción</option>
+                <option value="2">Tema 2: Servicios</option>
+                <option value="3">Tema 3: Estándares</option>
+                <option value="4">Tema 4: Diseño y Modelado</option>
+                <option value="5">Tema 5: Arquitectura de Referencia</option>
+                <option value="6">Tema 6: ESB</option>
+                <option value="7">Tema 7: Ingeniería SOA</option>
+                <option value="8">Tema 8: Seguridad SOA</option>
+                <option value="9">Tema 9: BPM</option>
+            </select>
+            <button id="startBtn">Iniciar Test</button>
+            <button id="shuffleBtn">Modo Aleatorio</button>
+        </div>
+
+        <div id="quizSection" class="hidden">
+            <div class="progress-bar">
+                <div class="progress-text">
+                    <span id="progressText">Pregunta 1 de 10</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Pregunta 1</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn prev" id="prevBtn">← Anterior</button>
+                <button class="nav-btn next" id="nextBtn">Siguiente →</button>
+            </div>
+        </div>
+
+        <div id="resultsSection" class="hidden results">
+            <h2>¡Test Completado! 🎉</h2>
+            <div class="score-circle" id="scoreCircle">0%</div>
+            <div class="results-stats">
+                <div class="stat">
+                    <div class="stat-value" id="correctCount">0</div>
+                    <div class="stat-label">Correctas</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="incorrectCount">0</div>
+                    <div class="stat-label">Incorrectas</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+            <button class="nav-btn next" id="restartBtn">Reintentar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Tema 1: Introducción
+            { tema: 1, pregunta: "¿Qué es SOA?", opciones: ["Un lenguaje de programación", "Un estilo de arquitectura basado en servicios", "Un sistema operativo", "Un protocolo de red"], correcta: 1 },
+            { tema: 1, pregunta: "¿Qué característica clave tiene un servicio en SOA?", opciones: ["Debe ejecutarse en la nube", "Es una tarea repetible con significado propio", "Siempre debe ser un servicio web", "Debe estar escrito en Java"], correcta: 1 },
+            { tema: 1, pregunta: "¿Cuál es un principio básico de SOA?", opciones: ["Acoplamiento fuerte", "Interoperabilidad", "Dependencia de plataforma", "Comunicación solo punto a punto"], correcta: 1 },
+            { tema: 1, pregunta: "¿Qué ventaja ofrece SOA según el documento?", opciones: ["Aumenta la complejidad del sistema", "Reduce la productividad", "Optimiza y automatiza procesos de negocio", "Elimina la necesidad de estándares"], correcta: 2 },
+            { tema: 1, pregunta: "¿Qué significa \"divide y vencerás\" en el contexto de SOA?", opciones: ["Separar aplicaciones en servidores distintos", "Resolver problemas complejos usando servicios más pequeños", "Destruir servicios innecesarios", "Dividir la red en segmentos más pequeños"], correcta: 1 },
+
+            // Tema 2: Servicios
+            { tema: 2, pregunta: "¿Cómo se identifica un socket en la comunicación entre procesos?", opciones: ["Mediante la dirección MAC y el nombre del host", "Exclusivamente por la dirección IP del servidor", "Por la combinación de una dirección IP y un número de puerto", "Mediante el PID (Process ID) del sistema operativo"], correcta: 2 },
+            { tema: 2, pregunta: "¿Cuál es una característica principal que diferencia a UDP de TCP?", opciones: ["UDP es orientado a conexión y garantiza el orden de llegada", "UDP es un protocolo sin conexión y no garantiza la entrega de paquetes", "UDP es mucho más lento que TCP debido a sus verificaciones de seguridad", "UDP utiliza flujos de bytes (streams) en lugar de datagramas"], correcta: 1 },
+            { tema: 2, pregunta: "En el contexto de los Servicios Web, ¿cuál es la función principal de UDDI?", opciones: ["Definir el lenguaje de descripción de la interfaz del servicio", "Actuar como un registro o directorio para publicar y descubrir servicios", "Establecer el formato de los mensajes mediante XML", "Proporcionar la capa de transporte segura (HTTPS)"], correcta: 1 },
+            { tema: 2, pregunta: "¿Cuál de las siguientes es una base fundamental de la arquitectura REST?", opciones: ["Es un protocolo cliente/servidor sin estado (stateless)", "El servidor debe mantener el estado de la sesión de cada cliente", "Solo puede utilizarse con el protocolo de transporte FTP", "Requiere obligatoriamente el uso de archivos WSDL para funcionar"], correcta: 0 },
+            { tema: 2, pregunta: "En el ciclo de vida de un servidor TCP (ej. en Java o Python), ¿qué método se utiliza para aceptar una conexión entrante (bloqueante)?", opciones: ["connect()", "bind()", "listen()", "accept()"], correcta: 3 },
+            { tema: 2, pregunta: "¿Cuál de las siguientes afirmaciones describe correctamente una característica fundamental de un servicio?", opciones: ["Es una implementación que depende totalmente de la plataforma tecnológica en la que se despliega", "Es idéntico a un objeto o componente de software tradicional y no requiere mantenimiento explícito", "Está basado conceptualmente en la separación de interfaz e implementación y es independiente de la plataforma", "Su principal característica es que no permite la comunicación entre diferentes aplicaciones"], correcta: 2 },
+            { tema: 2, pregunta: "En el contexto de las Arquitecturas Orientadas a Servicios (SOA), ¿cuál es la relación con los Servicios Web (WS)?", opciones: ["Los Servicios Web son la única tecnología capaz de implementar una arquitectura SOA", "Los Servicios Web no son parte obligatoria de SOA, pero son una implementación adecuada", "SOA es simplemente otro nombre para los Servicios Web; son lo mismo", "Los Servicios Web son incompatibles con los principios de SOA debido a su complejidad"], correcta: 1 },
+            { tema: 2, pregunta: "¿Cuál es la función principal del estándar WSDL?", opciones: ["Servir como un directorio global donde se publican y descubren los servicios (UDDI)", "Definir el formato de envío de mensajes estructurados, generalmente usando protocolos binarios", "Proporcionar un formato ligero de intercambio de datos alternativo a XML, como JSON", "Definir los mecanismos de acceso a los Servicios Web y la localización del servicio"], correcta: 3 },
+            { tema: 2, pregunta: "¿Qué es BPMN?", opciones: ["Un lenguaje de ejecución (orquestación) para describir el comportamiento de un proceso basado en WS", "Una suite de software (BPMS) que permite la monitorización y administración de procesos", "Un conjunto de símbolos o iconos para estandarizar la representación gráfica de los procesos de negocio", "Un protocolo de red utilizado para la transmisión de datos de procesos de negocio en tiempo real"], correcta: 2 },
+            { tema: 2, pregunta: "¿Qué par de elementos identifican unívocamente a un socket?", opciones: ["La dirección MAC y la máscara de subred", "La dirección IP y el número de puerto", "El nombre del dominio y el protocolo de capa de aplicación", "El sistema operativo y el PID del proceso"], correcta: 1 },
+            { tema: 2, pregunta: "¿Qué es un Servicio Web (WS)?", opciones: ["Un componente de hardware físico que conecta ordenadores", "Una aplicación que puede ser descrita, publicada, localizada e invocada a través de una red (generalmente Internet)", "Un sistema operativo diseñado para servidores", "Un programa que solo funciona por datos móviles"], correcta: 1 },
+            { tema: 2, pregunta: "¿Cuál es el protocolo estándar de comunicación más utilizado por los Servicios Web?", opciones: ["Bluetooth", "IP", "HTTP/HTTPS", "Wifi"], correcta: 2 },
+            { tema: 2, pregunta: "¿Qué es XML en el contexto de los servicios?", opciones: ["Un formato de datos estándar que permite adaptar y transformar la información para la comunicación entre aplicaciones", "Un lenguaje de programación para crear videojuegos", "Un tipo de base de datos relacional", "Un protocolo de seguridad para contraseñas"], correcta: 0 },
+            { tema: 2, pregunta: "En la arquitectura REST, ¿cuáles son las operaciones principales del protocolo HTTP?", opciones: ["COPIAR, PEGAR, CORTAR y GUARDAR", "INICIO, PARADA, REINICIO y APAGADO", "POST, GET, PUT y DELETE", "BUSCAR y REGISTRAR"], correcta: 2 },
+            { tema: 2, pregunta: "¿Cómo se define JSON?", opciones: ["Es un sistema operativo complejo para servidores", "Es un formato ligero para el intercambio de datos", "Es un lenguaje para crear bases de datos", "Es un protocolo para enviar correos electrónicos"], correcta: 1 },
+
+            // Tema 3: Estándares
+            { tema: 3, pregunta: "¿Cuál es la diferencia fundamental entre las etiquetas XML y HTML?", opciones: ["XML define cómo se muestran los datos y HTML define su significado", "XML define qué significan los datos (estructura) y HTML define cómo se muestran", "XML solo se utiliza para bases de datos y HTML para páginas web", "No hay diferencia, son tecnologías intercambiables"], correcta: 1 },
+            { tema: 3, pregunta: "En un documento WSDL, ¿cuál es la etiqueta raíz que agrupa todas las definiciones?", opciones: ["<service>", "<types>", "<definitions>", "<portType>"], correcta: 2 },
+            { tema: 3, pregunta: "Según la arquitectura REST, ¿qué significa que la comunicación sea \"Stateless\" (sin estado)?", opciones: ["Cada petición del cliente debe contener toda la información necesaria para que el servidor la entienda, sin depender de sesiones almacenadas", "El servidor guarda un registro de todas las interacciones pasadas del cliente", "No se permite el uso de bases de datos para guardar información", "El cliente no puede mantener datos en caché"], correcta: 0 },
+            { tema: 3, pregunta: "¿Qué representan las \"páginas amarillas\" en el estándar UDDI?", opciones: ["La dirección de contacto y nombre de la empresa", "La categorización industrial de la empresa basada en taxonomías", "La información técnica exacta sobre cómo invocar el servicio web", "El listado de errores conocidos del servicio"], correcta: 1 },
+            { tema: 3, pregunta: "¿Qué característica define a XML-RPC?", opciones: ["Permite invocar procedimientos remotos utilizando XML para codificar llamadas y parámetros sobre HTTP", "Es un protocolo de mensajería asíncrona basado en colas", "Es la versión moderna y mejorada de REST", "Utiliza exclusivamente formato binario para la transmisión de datos"], correcta: 0 },
+            { tema: 3, pregunta: "¿Cuál es un elemento opcional en un mensaje SOAP?", opciones: ["Envelope", "Header", "Body", "Ninguna de las anteriores"], correcta: 1 },
+            { tema: 3, pregunta: "¿Cuál NO es una implementación de Java Message Services?", opciones: ["portTypeQ", "IBM MQ", "Oracle AQ", "HornetQ"], correcta: 0 },
+            { tema: 3, pregunta: "¿Qué significan las siglas MQTT?", opciones: ["Multidomain Quality Transformation Toolset", "Modular Quality driven Transaction Topology", "Metadata oriented Qualification for Traffic Tiering", "Message Queue Telemetry Transport"], correcta: 3 },
+            { tema: 3, pregunta: "¿Cuál NO es un registro de un negocio en UDDI?", opciones: ["Páginas blancas", "Páginas verdes", "Páginas negras", "Páginas amarillas"], correcta: 2 },
+            { tema: 3, pregunta: "¿Qué subetiqueta te da los puertos soportados por cada servicio en el estándar WSDL?", opciones: ["<services>", "<message>", "<types>", "<binding>"], correcta: 0 },
+            { tema: 3, pregunta: "¿Qué significan las siglas XML-RPC?", opciones: ["XML Remote Procedure Call", "XML Resource Protocol Connection", "XML Random Public Communication", "XML Reliable Process Control"], correcta: 0 },
+            { tema: 3, pregunta: "En un mensaje SOAP, ¿cuál de los siguientes elementos es obligatorio?", opciones: ["Header", "Body", "Fault", "Attachment"], correcta: 1 },
+            { tema: 3, pregunta: "¿Qué característica define a la arquitectura REST como \"stateless\" (sin estado)?", opciones: ["El servidor guarda una copia de la sesión de cada usuario", "No permite el uso de caché en las respuestas", "El servidor no mantiene el estado entre peticiones; cada solicitud contiene toda la información necesaria", "Solo funciona con bases de datos no relacionales"], correcta: 2 },
+            { tema: 3, pregunta: "En el formato JSON, ¿qué símbolos se utilizan para delimitar un objeto?", opciones: ["Corchetes [ ]", "Paréntesis ( )", "Llaves { }", "Comillas \" \""], correcta: 2 },
+            { tema: 3, pregunta: "¿En qué modelo de comunicación se basa principalmente el protocolo MQTT?", opciones: ["Petición-Respuesta síncrona exclusiva", "Publicación y Suscripción (Publish/Subscribe)", "Transferencia de archivos Peer-to-Peer", "Llamadas a procedimientos remotos directas"], correcta: 1 },
+            { tema: 3, pregunta: "¿Cuál de las siguientes afirmaciones sobre XML es correcta?", opciones: ["XML define cómo se deben mostrar los datos en pantalla", "XML es dependiente de la plataforma y del hardware", "Las etiquetas XML describen el significado de los datos", "XML no permite etiquetas anidadas"], correcta: 2 },
+            { tema: 3, pregunta: "¿Qué elemento es obligatorio en un mensaje SOAP?", opciones: ["Header", "Fault", "Envelope y Body", "EncodingStyle"], correcta: 2 },
+            { tema: 3, pregunta: "¿Cuál es la función principal de WSDL en los servicios web?", opciones: ["Ejecutar servicios remotos", "Describir servicios web y cómo acceder a ellos", "Registrar empresas en un catálogo mundial", "Interpretar mensajes SOAP"], correcta: 1 },
+            { tema: 3, pregunta: "¿Qué patrón de operación de WSDL describe un mensaje enviado por el servidor sin requerir respuesta del cliente?", opciones: ["request-response", "solicit-response", "one-way", "notification"], correcta: 3 },
+            { tema: 3, pregunta: "¿Cuál de los siguientes estándares está basado en un sistema de publicación/subscripción y usa topics?", opciones: ["MQTT", "JSON", "XML-RPC", "UDDI"], correcta: 0 },
+            { tema: 3, pregunta: "¿Qué formato se usa mucho hoy en día porque es más ligero y sencillo que XML?", opciones: ["PDF", "JSON", "MP3", "DOCX"], correcta: 1 },
+            { tema: 3, pregunta: "¿Qué lenguaje utiliza el protocolo SOAP para enviar sus mensajes?", opciones: ["Python", "C++", "HTML", "XML"], correcta: 3 },
+            { tema: 3, pregunta: "¿Cuál es la extensión de archivo típica para los ficheros JSON?", opciones: [".txt", ".json", ".java", ".XML"], correcta: 1 },
+            { tema: 3, pregunta: "¿Para qué se diseñó originalmente el protocolo XMPP (usado en sus inicios por WhatsApp)?", opciones: ["Para transferir archivos pesados", "Para controlar satélites", "Para mensajería instantánea (chat)", "Para editar texto"], correcta: 2 },
+            { tema: 3, pregunta: "¿En qué lenguaje de programación se basa el estándar JMS (Java Message Service)?", opciones: ["C#", "Java", "PHP", "Swift"], correcta: 1 },
+
+            // Tema 4: Diseño y Modelado
+            { tema: 4, pregunta: "La fase de Conocimiento de la Organización incluye identificar procesos de negocio.", opciones: ["Verdadero", "Falso", "Solo incluye objetivos", "Solo incluye estructura"], correcta: 0 },
+            { tema: 4, pregunta: "El ESB permite integrar servicios ya existentes en la empresa.", opciones: ["Solo si están en la nube", "Correcto, permite integrar sistemas legados", "Solo integra servicios nuevos", "Depende del tipo de servidor"], correcta: 1 },
+            { tema: 4, pregunta: "La implementación incluye una selección justificada de la tecnología a usar.", opciones: ["Depende del tamaño del proyecto", "Se elige solo si el cliente lo exige", "No es necesario justificar que tecnología es utilizada", "La elección tecnológica debe estar justificada"], correcta: 3 },
+            { tema: 4, pregunta: "El desarrollo de servicios SOA es un proceso iterativo e incremental.", opciones: ["Solo es incremental al final del proyecto", "Es un proceso totalmente lineal", "Solo es iterativo en pruebas", "Sí, se repite desde la fase 4 cuando se crean nuevos servicios"], correcta: 3 },
+            { tema: 4, pregunta: "La arquitectura mínima de referencia contempla usuarios de negocio.", opciones: ["No, solo contempla servicios técnicos", "Sí, forma parte del modelo", "Solo en arquitecturas avanzadas", "Depende de la tecnología empleada"], correcta: 1 },
+            { tema: 4, pregunta: "¿Cuál de los siguientes puntos es un objetivo del primer paso, \"Conocimiento de la Organización\", en el diseño SOA?", opciones: ["El despliegue y publicación del servicio en la arquitectura SOA", "Identificación de la Estructura (Cadena de Valor)", "Realización de pruebas de integración de servicios", "Los Discovery Results"], correcta: 1 },
+            { tema: 4, pregunta: "¿Cuál es el objetivo principal de la fase 3, \"Diseño e Implementación del ESB\"?", opciones: ["Codificar los servicios en binario", "Definir el contrato o interfaz del servicio", "Identificar los servicios requeridos", "Definir el Enterprise Service Bus para soportar servicios legados y nuevos"], correcta: 3 },
+            { tema: 4, pregunta: "Durante la fase de \"Diseño Orientado a Servicios\" (fase 5), ¿qué documento o acuerdo se empieza a fijar respecto al rendimiento que debe proporcionar el servicio?", opciones: ["El Inventario de Servicios Inicial", "La Capa de Acceso a Datos", "El Nivel de Servicio (SLA) Service Level Agreements", "El protocolo SOAP Service Request"], correcta: 2 },
+            { tema: 4, pregunta: "La fase 6, \"Implementación\", se centra en dos actividades principales: la elección justificada de la tecnología y una más. ¿Cuál es la otra actividad principal de esta fase?", opciones: ["La codificación de los servicios", "El despliegue y publicación del servicio", "Las pruebas de consistencia del sistema", "La monitorización del funcionamiento"], correcta: 0 },
+            { tema: 4, pregunta: "Fase de Puesta en Marcha ¿Qué se realiza en la fase 8 del proceso, después de la implementación y las pruebas?", opciones: ["La identificación de objetivos y metas", "La monitorización del servicio", "El despliegue y publicación del servicio en la arquitectura SOA", "La definición de la Arquitectura Mínima de Referencia"], correcta: 2 },
+
+            // Tema 5: Arquitectura de Referencia
+            { tema: 5, pregunta: "¿Cuál es la función principal de definir una Arquitectura de Referencia SOA para una empresa?", opciones: ["Eliminar inmediatamente todos los sistemas antiguos para instalar nuevos", "Crear una base de datos centralizada para todos los departamentos", "Permitir tener un marco de referencia en donde ubicar los nuevos desarrollos", "Desarrollar aplicaciones exclusivamente para usuarios de escritorio"], correcta: 2 },
+            { tema: 5, pregunta: "¿Cuál es la ventaja principal descrita sobre las soluciones de tipo Portal (Aplicaciones SOA)?", opciones: ["Una aplicación desarrollada para un dispositivo se puede ajustar a otro con muy poco esfuerzo", "Permiten a los usuarios de negocio programar el código fuente directamente", "Eliminan la necesidad de tener procesos de negocio definidos", "Son la única forma de guardar información en la base de datos"], correcta: 0 },
+            { tema: 5, pregunta: "¿Qué son los Servicios de Presentación (Portlets)?", opciones: ["Son los procesos de gestión que corren en el servidor sin interfaz gráfica", "Son componentes de presentación reutilizables que corresponden a secciones de páginas Web", "Son los conectores físicos de la red de la empresa", "Son servicios complejos que no se pueden dividir ni reutilizar"], correcta: 1 },
+            { tema: 5, pregunta: "¿Cuál es la característica principal de los Servicios de Información dentro de la arquitectura?", opciones: ["Son servicios compuestos de alto nivel que orquestan el negocio", "Son las pantallas finales que ve el usuario en su móvil", "Son servicios atómicos que acceden directamente a los recursos o sistemas legados", "Son sistemas nuevos que reemplazan totalmente a los antiguos"], correcta: 2 },
+            { tema: 5, pregunta: "¿Qué se entiende por Sistemas Legados?", opciones: ["Son los sistemas existentes en la empresa, no integrados, que soportan la operación actual", "Son los nuevos servidores comprados para la arquitectura SOA", "Son las leyes y normativas legales que rigen la empresa", "Son aplicaciones web modernas que ya están orientadas a servicios"], correcta: 0 },
+            { tema: 5, pregunta: "Una arquitectura SOA tiene que (señale la falsa):", opciones: ["Proveer un lenguaje común entre servicios", "Permitir que los servicios se comuniquen únicamente mediante RJ45", "Proveer una arquitectura basada en una metodología de diseño", "Definir como es utilizada la arquitectura"], correcta: 1 },
+            { tema: 5, pregunta: "¿Qué es un usuario de negocio?", opciones: ["Son los usuarios de las aplicaciones", "Son también los participantes de los procesos de negocio", "Pueden utilizar distintas tecnologías para acceder a la aplicación", "Todas son correctas"], correcta: 3 },
+            { tema: 5, pregunta: "¿Qué son los procesos de Negocio?", opciones: ["Son la implementación BPM de los procesos", "Son la implementación VPN de los procesos", "Son el elemento que permite manejar y tramitar los sistemas legales de la organización", "Son los sistemas que, únicamente, pueden usar una sola tecnología para acceder a la aplicación"], correcta: 0 },
+            { tema: 5, pregunta: "¿Qué permite una arquitectura de referencia?", opciones: ["Descentralizar los desarrollos de software", "Manipular los sistemas embebidos de la organización", "Tener un marco de referencia en donde ubicar los nuevos desarrollos", "Referenciar las fuentes utilizadas por la organización"], correcta: 2 },
+            { tema: 5, pregunta: "¿Qué son los sistemas legados?", opciones: ["Son los sistemas existentes en la Empresa, que no están integrados (sistemas silo o isla)", "Son los sistemas que se dejan en herencia a otras organizaciones", "Son los sistemas que controlan solamente la información de la empresa", "Son sistemas de uso limitado, pero funcional"], correcta: 0 },
+
+            // Tema 6: ESB
+            { tema: 6, pregunta: "¿Qué significan las siglas ESB?", opciones: ["Enterprise Service Bus", "Electronic System Base", "External Service Backup", "Easy Service Baby"], correcta: 0 },
+            { tema: 6, pregunta: "¿Qué es un ESB (Enterprise Service Bus) según la definición del documento?", opciones: ["Es un sistema operativo como Windows o Linux", "Es una solución de integración estándar, basada en mensajes y con arquitectura distribuida", "Es un protocolo para conectar bases de datos", "Es un hardware que conecta ordenadores"], correcta: 1 },
+            { tema: 6, pregunta: "¿Cuál de las siguientes es una de las 4 características básicas de un ESB?", opciones: ["Diversión", "Entretenimiento", "Gestión", "Decoración"], correcta: 2 },
+            { tema: 6, pregunta: "¿Qué tipo de recursos permite conectar y comunicar un ESB?", opciones: ["Solo impresoras antiguas", "Recursos distribuidos y tecnológicamente dispares", "Únicamente teclados y ratones", "Solo ordenadores apagados"], correcta: 1 },
+            { tema: 6, pregunta: "De forma genérica, ¿cómo se define la naturaleza de un ESB en relación con la arquitectura?", opciones: ["Es simplemente un patrón de diseño teórico sin software", "Es una aplicación que no tiene relación con la arquitectura", "Es un componente de hardware puro", "Es un producto que evoluciona desde una arquitectura"], correcta: 3 },
+            { tema: 6, pregunta: "¿Qué es un ESB?", opciones: ["Una base de datos distribuida", "Una solución de integración basada en mensajes", "Un sistema operativo de red", "Un lenguaje de programación"], correcta: 1 },
+            { tema: 6, pregunta: "¿Cuál es una característica clave de comunicaciones en un ESB?", opciones: ["Requiere un único protocolo propietario", "Debe soportar múltiples protocolos como HTTP o middleware de mensajería", "Solo funciona mediante conexiones directas punto a punto", "No permite interacción entre servicios"], correcta: 1 },
+            { tema: 6, pregunta: "¿Qué tipo de sistemas debe ser capaz de integrar un ESB?", opciones: ["Sistemas legacy y paquetes de software diversos", "Únicamente aplicaciones web modernas", "Solo servicios desarrollados en Java", "Solo bases de datos SQL"], correcta: 0 },
+            { tema: 6, pregunta: "Según el documento, un ESB es:", opciones: ["Un simple patrón ensamblable por cualquier usuario", "Un producto que evoluciona desde una arquitectura", "Un sustituto de los servidores físicos", "Un protocolo de comunicaciones"], correcta: 1 },
+            { tema: 6, pregunta: "¿En qué escenarios se adopta un ESB?", opciones: ["Solo en aplicaciones monolíticas", "Exclusivamente en redes locales", "Integración de aplicaciones corporativas y soporte SOA", "Únicamente para gestionar bases de datos"], correcta: 2 },
+
+            // Tema 7: Ingeniería SOA
+            { tema: 7, pregunta: "En la arquitectura mínima de referencia SOA, los \"Usuarios de Negocio\" pueden ser:", opciones: ["Únicamente personas dentro de la organización", "Personas, procesos o aplicaciones que utilizan los servicios", "Solo los programadores que implementan los servicios", "Dispositivos hardware que almacenan los datos"], correcta: 1 },
+            { tema: 7, pregunta: "En el Diseño Orientado a Servicios se debe definir principalmente:", opciones: ["Únicamente la tecnología con la que se implementará el servicio", "El diagrama de procesos de negocio internos", "El contrato del servicio: entradas, salidas y lo que realiza", "Las pruebas funcionales necesarias para validarlo"], correcta: 2 },
+            { tema: 7, pregunta: "¿Qué capa de la arquitectura de referencia SOA contiene componentes reutilizables de páginas web?", opciones: ["Sistemas Legados", "Procesos de Negocio", "Servicios de Presentación", "Aplicación SOA y Portal"], correcta: 2 },
+            { tema: 7, pregunta: "La fase de \"Despliegue y Descubrimiento\" en la ingeniería orientada a servicios se centra en:", opciones: ["Identificar los sistemas legados que reemplazarán los nuevos servicios", "Ubicar los servicios en máquinas específicas y registrarlos para su localización", "Definir los SLA de cada servicio", "Evaluar la QoS mediante logs"], correcta: 1 },
+            { tema: 7, pregunta: "¿Cuál es el objetivo del mantenimiento y monitorización en una arquitectura SOA?", opciones: ["Ampliar el número de usuarios de negocio sin modificar los servicios", "Rediseñar desde cero todos los servicios anualmente", "Reemplazar todos los servicios por sistemas legados", "Asegurar mediante logs y revisiones que los servicios funcionan correctamente y mantener una QoS adecuada"], correcta: 3 },
+            { tema: 7, pregunta: "Según el documento de Ingeniería, ¿qué se define en la fase de Diseño Orientado a Servicios?", opciones: ["El precio del producto", "El contrato o interfaz del servicio", "El color de la oficina", "El nombre del jefe"], correcta: 1 },
+            { tema: 7, pregunta: "En la Arquitectura de Referencia, ¿qué son los \"Sistemas Legados\"?", opciones: ["Ordenadores del futuro", "Virus informáticos", "Sistemas informáticos antiguos ya existentes en la organización", "Aplicaciones de juegos"], correcta: 2 },
+            { tema: 7, pregunta: "¿Qué herramienta se menciona para gestionar los Procesos de Negocio?", opciones: ["BPMS (Business Process Management System)", "HTML", "USB", "PDF"], correcta: 0 },
+            { tema: 7, pregunta: "¿Para qué sirven las \"Pruebas\" según la fase de ingeniería?", opciones: ["Para descansar", "Para verificar el funcionamiento correcto de los servicios", "Para vender más", "Para decorar la oficina"], correcta: 1 },
+            { tema: 7, pregunta: "En la parte del ESB (Bus de Servicios), ¿qué tipo de tecnologías se analizan principalmente?", opciones: ["Tecnologías de construcción", "Tecnologías de agricultura", "Tecnologías de transporte", "Tecnologías de comunicación (Mensajes, HTTP, XML)"], correcta: 3 },
+
+            // Tema 8: Seguridad SOA
+            { tema: 8, pregunta: "SOA solo protege una aplicación", opciones: ["SOA solo protege una aplicación", "SOA busca proteger todo el sistema", "SOA solo protege la base de datos", "SOA solo sirve para programadores"], correcta: 1 },
+            { tema: 8, pregunta: "El CISO se encarga de la seguridad de la información", opciones: ["El CISO se encarga de la seguridad de la información", "El CSO se encarga de programar", "El CISO gestiona redes sociales", "El CSO solo instala software"], correcta: 0 },
+            { tema: 8, pregunta: "Un token sirve para identificar y autorizar a un servicio", opciones: ["Un token es una contraseña escrita en texto", "Un token es un archivo de imagen", "Un token solo funciona sin internet", "Un token sirve para identificar y autorizar a un servicio"], correcta: 3 },
+            { tema: 8, pregunta: "Autenticación es comprobar quién eres", opciones: ["Autenticación es decidir qué permisos tiene alguien", "Autenticación es comprobar quién eres", "Autenticación es cifrar datos", "Autenticación solo sirve en SOAP"], correcta: 1 },
+            { tema: 8, pregunta: "Un ataque Replay reutiliza un mensaje válido", opciones: ["Un ataque Replay reutiliza un mensaje válido", "Un ataque Replay es cuando roban un ordenador", "Un ataque Replay solo afecta a redes sociales", "Un ataque Replay ocurre cuando falla el WiFi"], correcta: 0 },
+            { tema: 8, pregunta: "¿Cuál es el objetivo principal de la seguridad en una arquitectura SOA?", opciones: ["Proteger únicamente aplicaciones web", "Proteger todo el sistema TI de manera integral", "Proteger únicamente bases de datos", "Sustituir las políticas de seguridad tradicionales"], correcta: 1 },
+            { tema: 8, pregunta: "¿Qué beneficio principal se atribuye a una buena seguridad SOA?", opciones: ["Aumentar la velocidad de red", "Reducir el número de servicios", "Protección contra ataques y mejor monitorización", "Eliminar la necesidad de autenticación"], correcta: 2 },
+            { tema: 8, pregunta: "¿Qué principio establece que no debe confiarse en la red interna?", opciones: ["Defensa en profundidad", "Zero Trust", "Menor privilegio", "Segmentación"], correcta: 1 },
+            { tema: 8, pregunta: "¿Cuál es una mitigación común contra ataques de inyección?", opciones: ["Aumentar el número de usuarios", "Usar consultas parametrizadas y validar datos", "Almacenar logs públicos", "Permitir entidades externas en XML"], correcta: 1 },
+            { tema: 8, pregunta: "¿Qué técnica ayuda a prevenir ataques de Replay Attack?", opciones: ["Payloads ilimitados", "Tokens sin expiración", "Uso de timestamps y nonce únicos", "Desactivar TLS"], correcta: 2 },
+
+            // Tema 9: BPM
+            { tema: 9, pregunta: "¿Cuál es la idea principal detrás de BPM dentro de una empresa?", opciones: ["Crear software más rápido", "Entender y mejorar continuamente los procesos para lograr los objetivos del negocio", "Sustituir a los empleados mediante automatización total", "Gestionar únicamente el departamento de recursos humanos"], correcta: 1 },
+            { tema: 9, pregunta: "¿Cuál de los siguientes NO es un tipo de BPM?", opciones: ["BPM centrada en la integración", "BPM centrada en el humano", "BPM centrada en hardware", "BPM centrada en documentos"], correcta: 2 },
+            { tema: 9, pregunta: "¿Qué componente ejecuta los procesos modelados en BPMN?", opciones: ["El simulador de procesos", "La interfaz web", "El motor de procesos de negocio", "La herramienta de reporting"], correcta: 2 },
+            { tema: 9, pregunta: "¿En qué fase del ciclo de vida de BPM se modelan los procesos usando BPMN?", opciones: ["Monitorización", "Optimización", "Implementación o Desarrollo", "Identificación"], correcta: 2 },
+            { tema: 9, pregunta: "¿Cuál es una ventaja clave de utilizar BPM?", opciones: ["Aumentar el número de pasos en los procesos", "Disminuir la transparencia para proteger información interna", "Evitar la automatización para tener más control manual", "Mayor eficiencia y reducción de costos"], correcta: 3 },
+            { tema: 9, pregunta: "Según el documento, ¿qué estándar se utiliza actualmente de forma amplia para el modelado de procesos de negocio en un formato de flujo de trabajo?", opciones: ["EPC", "API", "BPMN 2.0", "CRM"], correcta: 2 },
+            { tema: 9, pregunta: "¿Cuál es la característica principal del \"BPM centrado en el humano\"?", opciones: ["Se centra en procesos que dependen exclusivamente de APIs y datos entre sistemas", "Se centra en la implicación humana y aprobaciones, utilizando interfaces intuitivas", "Su objetivo principal es la gestión de un documento específico, como un contrato", "Elimina por completo la necesidad de intervención humana mediante la automatización total"], correcta: 1 },
+            { tema: 9, pregunta: "Dentro de los componentes de una solución BPM, ¿cuál es la función específica del \"Motor de Procesos de Negocio\"?", opciones: ["Permitir a los desarrolladores modelar y configurar visualmente el proceso", "Medir la eficiencia del proceso en términos de tiempo y coste antes de implementarlo", "Proporcionar informes de auditoría y rendimiento a través de la interfaz web", "Entender el lenguaje BPMN, ejecutar los procesos de negocio y mantener su estado"], correcta: 3 },
+            { tema: 9, pregunta: "En el Ciclo de Vida del BPM, ¿qué actividad define la etapa de \"Análisis\"?", opciones: ["Alinear los procesos con la estrategia de negocio y marcar objetivos", "Definir y analizar los ámbitos de la empresa e identificar los roles implicados", "Modelar los procesos con un lenguaje estándar entendible por la organización", "Obtener indicadores de desempeño para saber si se cumplen los objetivos"], correcta: 1 },
+            { tema: 9, pregunta: "¿Qué ventaja ofrece el uso de BPM respecto a la dependencia de los equipos de desarrollo tecnológico?", opciones: ["Aumenta la dependencia al requerir programación compleja para cada cambio", "No tiene impacto en el equipo de desarrollo, solo en el de gestión", "Ofrece características de código bajo (low-code) que eliminan posibles dependencias", "Externaliza completamente el desarrollo a proveedores de software terceros"], correcta: 2 },
+            { tema: 9, pregunta: "¿Qué representa el término Business Process Management (BPM)?", opciones: ["Un método para crear bases de datos distribuidas", "Un método para diseñar, ejecutar, analizar y mejorar continuamente procesos de negocio", "Una arquitectura de red para comunicaciones internas", "Un lenguaje de programación orientado a procesos"], correcta: 1 },
+            { tema: 9, pregunta: "¿Cuál de los siguientes tipos de BPM se centra principalmente en procesos con poca participación humana?", opciones: ["BPM centrada en la integración", "BPM centrada en el humano", "BPM centrada en documentos", "BPM centrada en auditoría"], correcta: 0 },
+            { tema: 9, pregunta: "¿Cuál es uno de los componentes de una solución BPM?", opciones: ["API REST para autenticación", "Motor de compilación para procesos", "Motor de Reglas de Negocio", "Servidor de virtualización de procesos"], correcta: 2 },
+            { tema: 9, pregunta: "¿Qué etapa del ciclo de vida del BPM consiste en medir los indicadores de desempeño para verificar si los procesos cumplen los objetivos?", opciones: ["Identificación", "Ejecución", "Desarrollo", "Monitorización"], correcta: 3 },
+            { tema: 9, pregunta: "¿Cuál es una ventaja de utilizar BPM?", opciones: ["Requiere menos análisis previo y simplifica la planificación estratégica", "Permite la eliminación completa del trabajo humano", "Proporciona mayor transparencia y responsabilidad en los procesos", "Elimina la necesidad de roles dentro de los procesos de negocio"], correcta: 2 }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let isShuffled = false;
+
+        const topicSelect = document.getElementById('topicSelect');
+        const startBtn = document.getElementById('startBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const quizSection = document.getElementById('quizSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const questionNumber = document.getElementById('questionNumber');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        const restartBtn = document.getElementById('restartBtn');
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz(shuffle = false) {
+            const selectedTopic = topicSelect.value;
+            isShuffled = shuffle;
+
+            if (selectedTopic === 'all') {
+                currentQuestions = shuffle ? shuffleArray(questions) : [...questions];
+            } else {
+                const filtered = questions.filter(q => q.tema === parseInt(selectedTopic));
+                currentQuestions = shuffle ? shuffleArray(filtered) : filtered;
+            }
+
+            if (currentQuestions.length === 0) {
+                alert('No hay preguntas disponibles para este tema.');
+                return;
+            }
+
+            currentIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+
+            document.querySelector('.quiz-controls').style.display = 'none';
+            quizSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = currentQuestions[currentIndex];
+
+            questionNumber.textContent = `Pregunta ${currentIndex + 1} - Tema ${question.tema}`;
+            questionText.textContent = question.pregunta;
+            progressText.textContent = `Pregunta ${currentIndex + 1} de ${currentQuestions.length}`;
+            progressFill.style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+
+            optionsContainer.innerHTML = '';
+            question.opciones.forEach((opcion, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = opcion;
+
+                if (userAnswers[currentIndex] === index) {
+                    optionDiv.classList.add('selected');
+                }
+
+                optionDiv.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? 'Finalizar' : 'Siguiente →';
+        }
+
+        function selectOption(index) {
+            userAnswers[currentIndex] = index;
+
+            const options = optionsContainer.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                if (i === index) {
+                    opt.classList.add('selected');
+                }
+            });
+        }
+
+        function nextQuestion() {
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            let correct = 0;
+            let incorrect = 0;
+
+            userAnswers.forEach((answer, index) => {
+                if (answer !== null) {
+                    if (answer === currentQuestions[index].correcta) {
+                        correct++;
+                    } else {
+                        incorrect++;
+                    }
+                }
+            });
+
+            const total = currentQuestions.length;
+            const percentage = Math.round((correct / total) * 100);
+
+            quizSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+
+            document.getElementById('scoreCircle').textContent = `${percentage}%`;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = incorrect;
+            document.getElementById('totalCount').textContent = total;
+        }
+
+        function restart() {
+            document.querySelector('.quiz-controls').style.display = 'flex';
+            quizSection.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+        }
+
+        startBtn.addEventListener('click', () => startQuiz(false));
+        shuffleBtn.addEventListener('click', () => startQuiz(true));
+        nextBtn.addEventListener('click', nextQuestion);
+        prevBtn.addEventListener('click', previousQuestion);
+        restartBtn.addEventListener('click', restart);
+    </script>
+</body>
+
+</html>
